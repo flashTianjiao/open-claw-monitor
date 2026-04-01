@@ -13,9 +13,9 @@ import (
 
 	"openclaw-monitor/internal/config"
 	"openclaw-monitor/internal/handlers"
-	"openclaw-monitor/internal/services/system_monitor"
-	"openclaw-monitor/internal/services/gateway_monitor"
 	"openclaw-monitor/internal/services/cost_analysis"
+	"openclaw-monitor/internal/services/gateway_monitor"
+	"openclaw-monitor/internal/services/system_monitor"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -67,8 +67,17 @@ func main() {
 	r.GET("/api/v1/gateway/requests", apiHandler.GetGatewayRequests)
 	r.GET("/api/v1/costs", apiHandler.GetCosts)
 
-	// 静态文件服务
-	r.Static("/", "./frontend/dist")
+	// 默认路由
+	r.GET("/", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status":  "ok",
+			"message": "OpenClaw Monitor is running",
+			"api":     "/api/v1",
+		})
+	})
+
+	// 暂时移除静态文件服务，避免路由冲突
+	// 静态文件服务将在后续版本中添加
 
 	// 启动服务器
 	srv := &http.Server{
